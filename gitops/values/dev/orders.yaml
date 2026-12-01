@@ -1,0 +1,14 @@
+image:
+  repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-gitops/orders
+  tag: initial
+env:
+  PAYMENTS_URL: http://payments.payments.svc.cluster.local
+probes:
+  liveness: /healthz
+  readiness: /readyz
+envFromSecret: orders-db
+externalSecret:
+  enabled: true
+  remoteKey: eks-gitops-dev/orders-db
+  mappings:
+    DATABASE_URL: url

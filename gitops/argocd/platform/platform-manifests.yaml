@@ -1,0 +1,25 @@
+# Raw manifests that depend on CRDs installed above (Karpenter NodePool,
+# ClusterSecretStore, SLO alert rules, Grafana dashboard).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-manifests
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/makeiteasymarshal/eks-gitops-platform.git
+    targetRevision: main
+    path: gitops/manifests
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [SkipDryRunOnMissingResource=true]
+    retry:
+      limit: 10
+      backoff: { duration: 15s, factor: 2, maxDuration: 5m }

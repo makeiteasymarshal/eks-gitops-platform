@@ -1,0 +1,8 @@
+image:
+  repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-gitops/frontend
+  tag: initial
+env:
+  ORDERS_URL: http://orders.orders.svc.cluster.local
+ingress:
+  enabled: true
+  className: alb

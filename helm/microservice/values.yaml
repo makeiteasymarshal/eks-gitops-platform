@@ -1,0 +1,82 @@
+nameOverride: ""
+
+image:
+  repository: nginx
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+containerPort: 8000
+
+env: {}
+# extra env from a Kubernetes secret created by External Secrets
+envFromSecret: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+probes:
+  liveness: /healthz
+  readiness: /healthz
+
+service:
+  port: 80
+
+serviceAccount:
+  create: true
+  name: ""
+
+# Argo Rollouts canary strategy
+rollout:
+  canarySteps:
+    - setWeight: 25
+    - pause: { duration: 60s }
+    - setWeight: 50
+    - pause: { duration: 60s }
+    - setWeight: 100
+  analysis:
+    enabled: true
+    startingStep: 1
+    prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+    # roll back if more than 5% of requests return 5xx
+    maxErrorRate: 0.05
+    interval: 30s
+    count: 4
+    failureLimit: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+
+externalSecret:
+  enabled: false
+  secretStore: aws-secrets-manager
+  remoteKey: ""
+  # Kubernetes secret key -> JSON property in Secrets Manager
+  mappings: {}
+
+ingress:
+  enabled: false
+  className: alb
+  annotations: {}
+  host: ""
+
+nodeSelector: {}
+tolerations: []
+
+topologySpread:
+  enabled: true

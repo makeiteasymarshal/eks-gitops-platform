@@ -1,0 +1,6 @@
+image:
+  repository: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/eks-gitops/payments
+  tag: initial
+env:
+  # Set to 0.5 and push to main to demo an automatic canary rollback
+  FAILURE_RATE: "0"

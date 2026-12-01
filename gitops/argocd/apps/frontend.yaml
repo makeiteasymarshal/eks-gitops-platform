@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: frontend
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/makeiteasymarshal/eks-gitops-platform.git
+      targetRevision: main
+      path: helm/microservice
+      helm:
+        releaseName: frontend
+        valueFiles:
+          - $values/gitops/values/dev/frontend.yaml
+    - repoURL: https://github.com/makeiteasymarshal/eks-gitops-platform.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: frontend
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
